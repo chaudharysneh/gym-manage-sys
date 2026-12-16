@@ -1,0 +1,11 @@
+<section class="card panel"><form class="filters">
+<x-gym-field name="q" label="Search" type="search" :value="request('q')" placeholder="Name, mobile or member ID"/>
+<x-gym-field name="status" label="Status" :value="request('status')" :options="[''=>'All current','Active'=>'Active','Expiring Soon'=>'Expiring Soon','Expired'=>'Expired','Upcoming'=>'Upcoming','Archived'=>'Archived']"/>
+<x-gym-field name="plan" label="Plan" :value="request('plan')" :options="[''=>'All plans']+$plans->pluck('name','id')->all()"/>
+<x-gym-field name="expiry" label="Expires by" type="date" :value="request('expiry')"/>
+<x-gym-field name="payment" label="Payment" :value="request('payment')" :options="[''=>'All','pending'=>'Outstanding','paid'=>'Paid']"/>
+<x-gym-field name="sort" label="Sort by" :value="request('sort','name')" :options="['name'=>'Name','newest'=>'Newest']"/>
+<button class="button primary">Filter</button><a class="button" href="{{ route('members.index') }}">Clear</a>
+</form><div class="table-wrap"><table><thead><tr><th>Member</th><th>Mobile</th><th>Plan</th><th>Joined</th><th>Expiry</th><th>Period balance</th><th>Status</th><th>Actions</th></tr></thead><tbody>
+@forelse($members as $member)<tr><td><a class="text-link" href="{{ route('members.show',$member) }}">{{ $member->full_name }}</a><small>{{ $member->member_code }}</small></td><td>{{ $member->mobile_number }}</td><td>{{ $member->effective?->plan_name_snapshot??'—' }}</td><td>{{ $member->joining_date }}</td><td>{{ $member->effective?->expiry_date??'—' }}</td><td>{{ $money($member->effective?->balance??0) }}</td><td>@include('gym.badge',['status'=>$member->status((int)$settings['threshold'])])</td><td><div class="actions"><a class="button compact" href="{{ route('members.edit',$member) }}">Edit</a>@unless($member->archived_at)<a class="button compact" href="{{ route('members.renew',$member) }}">Renew</a>@endunless</div></td></tr>
+@empty<tr><td colspan="8">No members match these filters.</td></tr>@endforelse</tbody></table></div>@include('gym.pager',['items'=>$members])</section>

@@ -1,0 +1,8 @@
+@unless($configured)<div class="notice">Automatic messaging credentials are incomplete. You can open manual WhatsApp drafts from a member’s profile. <a class="text-link" href="{{ route('settings.index') }}">Review settings</a></div>@endunless
+<section class="card panel"><form class="filters">
+<x-gym-field name="status" label="Status" :value="request('status')" :options="[''=>'All','Pending'=>'Pending','Processing'=>'Processing','Accepted'=>'Accepted','Delivered'=>'Delivered','Failed'=>'Failed','Skipped'=>'Skipped','Cancelled'=>'Cancelled']"/>
+<x-gym-field name="channel" label="Channel" :value="request('channel')" :options="[''=>'All','whatsapp'=>'WhatsApp','sms'=>'SMS','manual'=>'Manual','mock'=>'Mock']"/>
+<x-gym-field name="date" label="Scheduled date" type="date" :value="request('date')"/><button class="button primary">Filter</button><a class="button" href="{{ route('reminders.index') }}">Clear</a></form>
+<div class="table-wrap"><table><thead><tr><th>Member</th><th>Type</th><th>Channel</th><th>Scheduled</th><th>Sent</th><th>Status</th><th>Failure reason</th></tr></thead><tbody>
+@forelse($items as $item)<tr><td><a class="text-link" href="{{ route('reminders.show',$item) }}">{{ $item->member->full_name }}</a></td><td>{{ $item->reminder_type }}</td><td>{{ ucfirst($item->channel) }}</td><td>{{ $item->scheduled_at }}</td><td>{{ $item->sent_at??'—' }}</td><td>@include('gym.badge',['status'=>$item->status])</td><td>{{ $item->failure_reason??'—' }}</td></tr>
+@empty<tr><td colspan="7">No reminders match these filters.</td></tr>@endforelse</tbody></table></div>@include('gym.pager',['items'=>$items])</section>

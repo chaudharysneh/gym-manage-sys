@@ -1,0 +1,11 @@
+<section class="card panel"><form class="filters"><x-gym-field name="range" label="Period" :value="$range" :options="['today'=>'Today','week'=>'This week','month'=>'This month','last'=>'Last month','year'=>'This year','custom'=>'Custom dates']"/><x-gym-field name="from" label="Custom start" type="date" :value="$dates[0]"/><x-gym-field name="to" label="Custom end" type="date" :value="$dates[1]"/><button class="button primary">Apply</button></form><p class="muted">{{ $dates[0] }} to {{ $dates[1] }}</p></section>
+<div class="stats section-gap">@foreach(['Members'=>$members,'Active memberships'=>$active,'Expired memberships'=>$expired,'Upcoming renewals'=>$upcoming,'New members'=>$new,'Renewed memberships'=>$renewed,'Collections'=>$money($total),'Outstanding balance'=>$money($outstanding)] as $label=>$value)<x-gym-stat :label="$label" :value="$value"/>@endforeach</div>
+<div class="dashboard-grid section-gap"><section class="card panel"><h2>Daily collections</h2><div class="table-wrap"><table><thead><tr><th>Date</th><th>Total</th></tr></thead><tbody>@forelse($days as $day)<tr><td>{{ $day->payment_date }}</td><td>{{ $money($minor($day->total)) }}</td></tr>@empty<tr><td colspan="2">No collections in this period.</td></tr>@endforelse</tbody></table></div>@include('gym.pager',['items'=>$days])</section>
+<section class="card panel"><h2>Payment methods</h2><div class="table-wrap"><table><thead><tr><th>Method</th><th>Payments</th><th>Total</th></tr></thead><tbody>@forelse($methods as $method)<tr><td>{{ $method->payment_method }}</td><td>{{ $method->count }}</td><td>{{ $money($minor($method->total)) }}</td></tr>@empty<tr><td colspan="3">No payments in this period.</td></tr>@endforelse</tbody></table></div></section></div>
+<div class="dashboard-grid section-gap">
+@foreach(['Monthly collections'=>$months,'Yearly collections'=>$years] as $heading=>$totals)
+<section class="card panel"><h2>{{ $heading }}</h2><div class="table-wrap"><table><thead><tr><th>Period</th><th>Total</th></tr></thead><tbody>
+@forelse($totals as $period=>$collection)<tr><td>{{ $period }}</td><td>{{ $money($collection) }}</td></tr>@empty<tr><td colspan="2">No collections in this period.</td></tr>@endforelse
+</tbody></table></div></section>
+@endforeach
+</div>

@@ -1,0 +1,8 @@
+<section class="card panel"><nav class="tabs" aria-label="Renewal filters">@foreach(['today'=>'Expiring today','7'=>'Within 7 days','30'=>'Within 30 days','expired'=>'Expired','history'=>'Renewal history'] as $key=>$label)<a class="button {{ $tab==$key?'tab-active':'' }}" href="{{ route('renewals.index',array_merge(request()->only('q','plan'),['tab'=>$key])) }}">{{ $label }}</a>@endforeach</nav>
+<form class="filters"><input type="hidden" name="tab" value="{{ $tab }}"><x-gym-field name="q" label="Find a member" type="search" :value="request('q')"/><x-gym-field name="plan" label="Plan" :value="request('plan')" :options="[''=>'All plans']+$plans->pluck('name','id')->all()"/><button class="button primary">Filter</button><a class="button" href="{{ route('renewals.index',['tab'=>$tab]) }}">Clear</a></form>
+<div class="table-wrap"><table><thead><tr><th>Member</th><th>Plan</th><th>Expiry</th><th>Days</th><th>Period balance</th><th>Last reminder</th><th>Actions</th></tr></thead><tbody>
+@forelse($periods as $period)
+@php($member=$period->member)
+<tr><td><a class="text-link" href="{{ route('members.show',$member) }}">{{ $member->full_name }}</a><small>{{ $member->mobile_number }}</small></td><td>{{ $period->plan_name_snapshot }}</td><td>{{ $period->expiry_date }}</td><td>{{ (int)today()->diffInDays($period->expiry_date) }}</td><td>{{ $money($period->balance) }}</td><td>{{ $period->reminders->first()?->sent_at??'—' }}</td><td><div class="actions">@if($tab!=='history')<a class="button compact" href="{{ route('members.renew',$member) }}">Renew</a>@include('gym.manual-action')@endif</div></td></tr>
+@empty<tr><td colspan="7">No memberships match these filters.</td></tr>@endforelse
+</tbody></table></div>@include('gym.pager',['items'=>$periods])</section>
